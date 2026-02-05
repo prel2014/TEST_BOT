@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEST BOT UPAO</title>
+    <!-- Librerías necesarias -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked.js para procesar Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js para colorear sintaxis de código -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Chart.js para gráficas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="max-w-4xl mx-auto p-4">
+        <header class="text-center py-4 bg-white shadow-sm rounded-t-lg border-b">
+            <h1 class="text-2xl font-bold text-blue-600">TEST BOT UPAO</h1>
+            <p class="text-xs text-gray-500 uppercase tracking-widest" id="status-text">Iniciando socket...</p>
+        </header>
+
+        <div id="chat-box" class="chat-container overflow-y-auto p-4 bg-white flex flex-col space-y-4 border-x">
+            <!-- Mensaje inicial -->
+            <div class="mensaje-bot p-4 rounded-2xl max-w-[85%] shadow-sm prose prose-sm">
+                ¡Hola! Soy BOT_UPAO. Puedes enviarme <strong>imágenes</strong> y usar los comandos de la barra de herramientas para extraer datos, transcribir, detectar placas o analizar archivos.
+            </div>
+        </div>
+
+        <!-- Contenedor de previsualización de imágenes -->
+        <div id="image-preview-container" class="bg-white border-x p-2 flex items-center space-x-2 flex-wrap">
+            <div id="image-previews" class="flex space-x-2 flex-wrap"></div>
+            <button onclick="clearImages()" class="bg-red-500 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center shrink-0">&#215;</button>
+            <span class="text-xs text-gray-400 italic">Imágenes listas para enviar...</span>
+        </div>
+
+        <!-- Contenedor de previsualización de archivo -->
+        <div id="file-preview-container" class="bg-white border-x p-2 flex items-center space-x-2">
+            <svg class="w-5 h-5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span id="file-name-display" class="text-sm text-gray-700 truncate"></span>
+            <button onclick="clearFile()" class="bg-red-500 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center shrink-0 ml-auto">&#215;</button>
+        </div>
+
+        <!-- Toolbar de comandos -->
+        <div class="bg-white border-x px-4 py-2 flex items-center space-x-2 border-t border-gray-100">
+            <span class="text-xs text-gray-400 mr-1">Herramientas:</span>
+            <button onclick="setCommand('extraer')" id="cmd-extraer" class="cmd-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-300 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 flex items-center space-x-1">
+                <span>&#128202;</span><span>Extraer</span>
+            </button>
+            <button onclick="setCommand('transcribir')" id="cmd-transcribir" class="cmd-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-300 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 flex items-center space-x-1">
+                <span>&#128221;</span><span>Transcribir</span>
+            </button>
+            <button onclick="setCommand('placas')" id="cmd-placas" class="cmd-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-300 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 flex items-center space-x-1">
+                <span>&#128663;</span><span>Placas</span>
+            </button>
+            <button onclick="setCommand('analizar')" id="cmd-analizar" class="cmd-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-300 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 flex items-center space-x-1">
+                <span>&#128200;</span><span>Analizar</span>
+            </button>
+        </div>
+
+        <div class="p-4 bg-white border-t border-x rounded-b-lg flex flex-col space-y-2 shadow-inner">
+            <div class="flex space-x-2">
+                <!-- Botón de Adjuntar Imagen -->
+                <label class="cursor-pointer bg-gray-200 hover:bg-gray-300 text-gray-700 p-3 rounded-xl transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <input type="file" id="imageInput" accept="image/*" multiple class="hidden">
+                </label>
+
+                <!-- Botón de Adjuntar Archivo (visible solo con /analizar) -->
+                <label id="file-input-label" class="cursor-pointer bg-gray-200 hover:bg-gray-300 text-gray-700 p-3 rounded-xl transition-colors hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" class="hidden">
+                </label>
+
+                <input type="text" id="user-input" placeholder="Escribe tu mensaje..."
+                       class="flex-1 p-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+
+                <button id="send-btn" class="bg-blue-600 text-white px-6 py-2 rounded-xl hover:bg-blue-700 font-medium transition-colors shadow-lg active:transform active:scale-95">
+                    Enviar
+                </button>
+            </div>
+            <!-- Indicador de comando activo -->
+            <div id="active-command-indicator" class="hidden text-xs text-blue-600 font-medium pl-1">
+                Modo: <span id="active-command-name"></span>
+                <button onclick="setCommand(null)" class="ml-2 text-red-500 hover:text-red-700 underline">Desactivar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript propio -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+.chat-container { height: calc(100vh - 280px); }
+.mensaje-user { align-self: flex-end; background-color: #3b82f6; color: white; }
+.mensaje-bot { align-self: flex-start; background-color: #f3f4f6; color: #1f2937; border: 1px solid #e5e7eb; }
+
+/* Estilos para el contenido Markdown */
+.prose pre { background-color: #1f2937; color: white; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin: 0.5rem 0; }
+.prose code { background-color: rgba(0,0,0,0.1); padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-size: 0.875em; }
+.prose pre code { background-color: transparent; padding: 0; }
+.prose ul { list-style-type: disc; margin-left: 1.5rem; }
+.prose ol { list-style-type: decimal; margin-left: 1.5rem; }
+.prose h1, .prose h2, .prose h3 { font-weight: bold; margin-top: 0.5rem; }
+.prose table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+.prose th, .prose td { border: 1px solid #d1d5db; padding: 0.5rem; }
+
+/* Estilo para previsualización de imagen */
+#image-preview-container { display: none; }
+#file-preview-container { display: none; }
+
+/* Toolbar de comandos */
+.cmd-btn { transition: all 0.2s; }
+.cmd-btn.active { ring: 2px; transform: scale(1.05); }
